@@ -2,6 +2,8 @@
 
 Turn what you ship into LinkedIn posts, from Claude Code. FoundTrack drafts posts from your git history, keeps your posting plan in one JSON file with a local dashboard, coaches you through your first 30 days, and holds every draft to a facts file so nothing you post contradicts what's true.
 
+![FoundTrack dashboard](../docs/dashboard.png)
+
 It comes with three skills:
 
 - **foundtrack**: the tracker, dashboard and facts file.
@@ -76,6 +78,10 @@ Ask Claude in plain words. Some examples:
 | "Draft the copy for Thursday's post" | Writes the copy, moves it to `Draft` |
 | "I published it: 3,200 impressions, 41 reactions, 9 comments" | Marks it `Published` and records the stats |
 | "Here's my LinkedIn analytics export, close Sprint 2" | Fills the sprint's figures from the file |
+
+![Scrolling through the dashboard: editorial calendar, results and sprint tracker](../docs/tour.gif)
+
+*Demo data for a made-up product.*
 
 The dashboard and the file stay in sync: edits on the page save to `tracker.json`, and edits Claude makes to the file show up when you return to the tab.
 
