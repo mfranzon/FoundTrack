@@ -1,0 +1,16 @@
+{
+  "name": "foundtrack",
+  "version": "0.1.0",
+  "description": "Turn what you ship into LinkedIn posts from Claude Code: git history to drafts, a 30-day programme, a local dashboard, a JSON tracker and a facts file your drafts can't contradict.",
+  "author": {
+    "name": "Marco Franzon"
+  },
+  "license": "MIT",
+  "keywords": [
+    "linkedin",
+    "founders",
+    "build-in-public",
+    "content",
+    "git"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "foundtrack",
+  "owner": {
+    "name": "Marco Franzon"
+  },
+  "metadata": {
+    "description": "FoundTrack: LinkedIn content tracking for technical founders, run from Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "foundtrack",
+      "source": "./plugin",
+      "description": "Turn what you ship into LinkedIn posts: git to drafts, a 30-day programme, a local tracker."
+    }
+  ]
+}

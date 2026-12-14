@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "title": "FoundTrack",
+    "intro": "One build post a week from what we shipped, one light post, and a few comments a day. Plan, write and score every post here.",
+    "calendarNote": "Every number in a draft comes from facts.md or the git digest. Links go in the first comment, never in the post.",
+    "sprintStart": "2027-01-18",
+    "sprintDays": 7,
+    "sprints": 6
+  },
+  "posts": [
+    {
+      "id": "p20270119",
+      "date": "2027-01-19",
+      "title": "Example: why I'm building this",
+      "category": "Light post",
+      "format": "Why I'm building this",
+      "status": "Draft",
+      "type": "Text",
+      "effort": "Medium",
+      "goal": "Introduce yourself",
+      "copy": "Line 1: the problem, in the words your users use.\n\nLines 2-3: where you ran into it yourself.\n\nWhat you're building, in one plain sentence.\n\nWhat you'll post here: what ships, what breaks, what you learn.\n\nA question people with the same problem can answer?",
+      "notes": "Example post: edit or delete it. Your first post, published once.",
+      "ref": "",
+      "source": "",
+      "link": "",
+      "impressions": "",
+      "reactions": "",
+      "comments": "",
+      "reposts": "",
+      "saves": "",
+      "approx": false
+    },
+    {
+      "id": "p20270121",
+      "date": "2027-01-21",
+      "title": "Example: what shipped this week",
+      "category": "Build post",
+      "format": "Shipped this week",
+      "status": "Idea",
+      "type": "Image",
+      "effort": "Medium",
+      "goal": "Credibility",
+      "copy": "",
+      "notes": "Example idea: run ship-to-post to draft it from this week's commits.",
+      "ref": "",
+      "source": "",
+      "link": "",
+      "impressions": "",
+      "reactions": "",
+      "comments": "",
+      "reposts": "",
+      "saves": "",
+      "approx": false
+    }
+  ],
+  "formats": [
+    {
+      "id": "f01",
+      "category": "Build post",
+      "format": "Shipped this week",
+      "topic": "Product",
+      "subtopic": "Features, releases",
+      "concept": "One thing that shipped, the user problem it solves, and one screenshot or short clip.",
+      "goal": "Show momentum",
+      "notes": "150-250 words, one image or a clip under 60 s",
+      "order": 1
+    },
+    {
+      "id": "f02",
+      "category": "Build post",
+      "format": "What broke",
+      "topic": "Engineering",
+      "subtopic": "Bugs, incidents, wrong assumptions",
+      "concept": "'I assumed X. Production said Y.' What you changed, and one honest caveat.",
+      "goal": "Credibility with technical readers",
+      "notes": "The best-performing build post for most first-timers",
+      "order": 2
+    },
+    {
+      "id": "f03",
+      "category": "Build post",
+      "format": "Decision log",
+      "topic": "Engineering",
+      "subtopic": "Architecture, stack, pricing",
+      "concept": "A trade-off you made this week: the options, what you picked, why.",
+      "goal": "Credibility, conversations",
+      "notes": "End on the option you rejected: people argue for it in the comments",
+      "order": 3
+    },
+    {
+      "id": "f04",
+      "category": "Build post",
+      "format": "Number of the week",
+      "topic": "Product",
+      "subtopic": "Usage, performance, revenue",
+      "concept": "One number from facts.md, what it means, what you'll do about it.",
+      "goal": "Credibility",
+      "notes": "Only numbers you are willing to defend in public",
+      "order": 4
+    },
+    {
+      "id": "f05",
+      "category": "Light post",
+      "format": "Why I'm building this",
+      "topic": "Founder",
+      "subtopic": "Origin story",
+      "concept": "The problem, where you met it, what you're building. Your first post.",
+      "goal": "Introduce yourself",
+      "notes": "Once, then pin it to your profile's Featured section",
+      "order": 5
+    },
+    {
+      "id": "f06",
+      "category": "Light post",
+      "format": "Lesson from a user",
+      "topic": "Customers",
+      "subtopic": "User calls, support tickets",
+      "concept": "What a user said or did that changed your mind. Anonymised.",
+      "goal": "Reach potential users",
+      "notes": "Ask before quoting anyone by name",
+      "order": 6
+    },
+    {
+      "id": "f07",
+      "category": "Light post",
+      "format": "Tool I use",
+      "topic": "Engineering",
+      "subtopic": "Stack, workflow",
+      "concept": "One tool in your stack, what it replaced, one thing it does badly.",
+      "goal": "Engagement",
+      "notes": "10 minutes",
+      "order": 7
+    },
+    {
+      "id": "f08",
+      "category": "Light post",
+      "format": "Question to builders",
+      "topic": "Founder",
+      "subtopic": "Open problems",
+      "concept": "A real question you're stuck on, with enough context to answer it.",
+      "goal": "Conversations and DMs",
+      "notes": "No polls",
+      "order": 8
+    },
+    {
+      "id": "f09",
+      "category": "Community",
+      "format": "Comments",
+      "topic": "Your market",
+      "subtopic": "Watch-list accounts",
+      "concept": "2-3 comments a day under founders and users in your space.",
+      "goal": "Network growth (fastest lever)",
+      "notes": "10 min/day, 2-4 lines, add one fact or experience, never pitch",
+      "order": 9
+    }
+  ],
+  "accounts": [
+    {
+      "id": "a01",
+      "name": "Example account",
+      "followers": 10000,
+      "perWeek": "~3",
+      "url": "https://www.linkedin.com/",
+      "notes": "Replace with a founder or user in your space to comment under.",
+      "inactive": false
+    }
+  ],
+  "sprints": {}
+}

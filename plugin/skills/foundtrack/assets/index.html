@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoundTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tracker used every week, dense and ordered
+   IDEA a calibrated power meter: one long scale, a readout, an orange pointer
+   PICTURE posts as ticks on one horizontal scale around today, build posts tall and orange
+   COLOUR aluminium ground, black ink, orange #ff4f00 pointer, graphite for light posts
+   TYPE Geist 500/700 for titles and figures, Geist 400 for text
+   LAYOUT title and readout across the top, scale full width beneath; sections stacked below; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#55585e,#a3a6ad);--rule:light-dark(#c9cbcf,#34373c);--acc:#ff4f00;--gr:light-dark(#2b2d31,#c4c6cb)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h3{font-size:17px;margin:0;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+a{color:inherit;text-underline-offset:3px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:8px}
+.head p{margin:0}
+#status{font-size:14px;color:var(--mute);min-height:22px}
+#status.warn{color:var(--acc)}
+nav.scroll{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14px}
+nav.scroll a{flex:none;text-decoration:none;color:var(--mute);padding:6px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));border-top:2px solid var(--ink);margin-top:22px}
+.read div{padding:12px 16px 4px 0;border-right:1px solid var(--rule);margin-right:16px}
+.read div:last-child{border-right:0}
+.read b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:500;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:14px;color:var(--mute)}
+.read .hot b{color:var(--acc)}
+.fig{position:relative;height:230px;margin-top:26px;background:var(--card);border:1px solid var(--rule);border-radius:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:10px;height:14px;margin-right:6px;vertical-align:-2px}
+.sec{border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px 48px;align-items:start}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.bar .t{line-height:1.25}
+.bar .t small{display:block;color:var(--mute);font-size:13px}
+.bar .tr{height:22px;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+.bar .f{height:100%;background:var(--gr)}
+.bar.top .f{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .tr{grid-column:1/-1;grid-row:2}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.post{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 24px;padding:22px 0;border-top:1px solid var(--rule)}
+.post .when{font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.post .when small{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:4px}
+.post.build .when{color:var(--acc)}
+.post.past .when{color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin:8px 0 10px}
+.chip{font-size:13px;padding:2px 9px;border:1px solid var(--rule);border-radius:99px;white-space:nowrap}
+.chip.Draft,.chip.Scheduled{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.Published{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip.Idea{border-style:dashed}
+.copy{white-space:pre-wrap;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin:0;font:15px/1.55 Geist,system-ui,sans-serif;max-width:68ch;overflow-wrap:anywhere}
+.stats{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;font-size:14px}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{filter:brightness(.92)}
+button.lnk{border-color:transparent;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+button.lnk:hover{background:transparent;color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ro .w{display:none!important}
+@media(max-width:600px){.post{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:10px 12px 10px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.off td{color:var(--mute)}
+.track td,.track th{white-space:nowrap}
+.track td:first-child{padding-right:20px}
+.track input{width:6.5em;text-align:right;font-variant-numeric:tabular-nums}
+.track input.txt{width:12em;text-align:left}
+.track small{display:block;font-size:13px;color:var(--mute);text-align:right}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+textarea{min-height:200px;resize:vertical;line-height:1.5}
+.empty{padding:22px 0;color:var(--mute);border-top:1px solid var(--rule)}
+details{border-top:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px;min-height:32px}
+dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:8px 24px;margin:16px 0 0}
+dt{font-weight:500}dd{margin:0;color:var(--mute)}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+#ed{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;z-index:20;padding:16px;overflow-y:auto}
+#ed.on{display:block}
+#ed form{max-width:760px;margin:4vh auto;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:clamp(18px,3vw,28px)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:16px 0}
+.grid label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.grid .wide{grid-column:1/-1}
+.grid label.chk{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.grid label.chk input{width:22px;min-height:22px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.acts div{display:flex;gap:10px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:8px;display:none;align-items:center;gap:12px;z-index:30;font-size:14px;max-width:calc(100% - 32px)}
+#toast.on{display:flex}
+#toast button{color:var(--bg);border-color:var(--bg)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none;max-width:45%}.stack td:empty{display:none}}
+</style>
+</head>
+<body class="ro">
+<header class="band"><div class="in">
+<h1 id="ttl">FoundTrack</h1>
+<p class="lead" id="intro">Turn what you ship into LinkedIn posts, one sprint at a time.</p>
+<p id="status" role="status">Loading tracker.json…</p>
+<div class="read" id="read"></div>
+<div class="fig" role="img" aria-label="Scale of posts around today"><svg id="scale"></svg></div>
+<div class="key"><span><i style="background:var(--acc)"></i>Build post</span><span><i style="background:var(--gr)"></i>Other post</span><span><i style="border:1px dashed var(--mute)"></i>Idea, no copy yet</span><span>Select a mark to jump to its post.</span></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#calendar">Editorial calendar</a><a href="#results">Results</a><a href="#tracker">Sprint tracker</a><a href="#strategy">Content formats</a><a href="#accounts">Accounts to follow</a><a href="#glossary">Glossary</a>
+</nav>
+
+<section class="band sec" id="calendar"><div class="in">
+<div class="head"><div><h2>Editorial calendar</h2><p class="mute small" id="calnote">Reference links go in the first comment, never in the post.</p></div>
+<div class="row"><button type="button" class="pri w" data-add="posts">Add post</button><button type="button" id="csv">Copy as CSV</button></div></div>
+<div class="tabs" role="group" aria-label="Show"><button type="button" data-f="up" aria-pressed="true">Upcoming</button><button type="button" data-f="todo" aria-pressed="false">Needs copy</button><button type="button" data-f="pub" aria-pressed="false">Published</button><button type="button" data-f="all" aria-pressed="false">All</button></div>
+<div id="posts"></div>
+</div></section>
+
+<section class="band sec" id="results"><div class="in cols">
+<div><h2 id="rtitle">Published posts by impressions</h2>
+<p>Fill in impressions, reactions and comments on a post when you mark it published; it appears here.</p>
+<p class="mute small">Dates marked approx. were worked out from LinkedIn's "1w", "2w", "3w".</p></div>
+<div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band sec" id="tracker"><div class="in">
+<h2>Sprint tracker</h2>
+<p><span id="sprnote">Sprint 0 is the baseline before the plan starts.</span> Type figures from LinkedIn analytics when a sprint ends: each cell saves when you leave it. Engagement rate is (reactions + comments + reposts) / impressions.</p>
+<div class="scroll"><table class="track" id="ttrack"></table></div>
+</div></section>
+
+<section class="band sec" id="strategy"><div class="in">
+<div class="head"><div><h2>Content formats</h2><p class="mute small">The formats posts are built from.</p></div><button type="button" class="w" data-add="formats">Add format</button></div>
+<div class="scroll"><table class="stack" id="tfmt"></table></div>
+</div></section>
+
+<section class="band sec" id="accounts"><div class="in">
+<div class="head"><div><h2>Accounts to follow</h2><p class="mute small">The watch list for daily comments. Inactive accounts are greyed out.</p></div><button type="button" class="w" data-add="accounts">Add account</button></div>
+<div class="scroll"><table class="stack" id="tacc"></table></div>
+</div></section>
+
+<section class="band sec" id="glossary"><div class="in">
+<details><summary>Glossary</summary><dl>
+<dt>Sprint</dt><dd>A fixed content cycle (set in settings.sprintDays). Sprint 0 is the same length, just before Sprint 1: the baseline.</dd>
+<dt>Category</dt><dd>Build post (the weekly result), light post (quick formats) or community (comments). Other covers off-plan posts.</dd>
+<dt>Format</dt><dd>The specific format within a category, such as "Shipped this week" or "What broke".</dd>
+<dt>Topic</dt><dd>The broad subject a format covers, such as product or engineering.</dd>
+<dt>Sub-topic</dt><dd>The specific subject within the topic, such as onboarding, pricing or the database migration.</dd>
+<dt>Status</dt><dd>Idea (no copy yet), Draft (copy written), Scheduled, Published.</dd>
+<dt>Effort</dt><dd>Low (under 15 min), medium (15 to 30 min), high (45 to 60 min).</dd>
+<dt>Impressions</dt><dd>How many times a post was shown.</dd>
+<dt>Engagements</dt><dd>Reactions + comments + reposts.</dd>
+<dt>Engagement rate</dt><dd>Engagements / impressions.</dd>
+<dt>vs previous</dt><dd>Change from the previous sprint (the template's "SoS %").</dd>
+<dt>Top post</dt><dd>The post with the most impressions in the sprint.</dd>
+</dl></details>
+</div></section>
+
+<footer class="band sec"><div class="in"><p>Data lives in tracker.json next to this page (a backup of the previous save is in tracker.json.bak). Edit it here, by hand, or ask Claude.</p></div></footer>
+
+<div id="ed" aria-hidden="true"><form id="edf" novalidate><h2 id="edt">Edit</h2><div class="grid" id="edg"></div>
+<div class="acts"><button type="button" class="w" id="eddel">Delete</button><div><button type="button" id="edx">Cancel</button><button type="submit" class="pri">Save</button></div></div></form></div>
+<div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const num=n=>(n===''||n==null||isNaN(n))?'':Number(n).toLocaleString('en-US');
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=(s,o)=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',o):'No date'};
+const DAY=864e5;let S1=null,SD=14,NS=10;
+const sStart=n=>new Date(S1.getTime()+(n-1)*SD*DAY);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const sprintOf=s=>{const d=pd(s);if(!d)return '';if(!S1)return '';const n=Math.floor(Math.round((d-S1)/DAY)/SD)+1;return n>=0?'Sprint '+n:'Before plan'};
+const sprintSpan=n=>{if(!S1)return '';const a=sStart(n),b=new Date(a.getTime()+(SD-1)*DAY);const f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return f(a)+'–'+f(b)};
+
+const SCH={
+ posts:{title:'post',fields:[
+  ['date','Date','date'],['title','Title','text'],
+  ['category','Category','select',['Build post','Light post','Community','Other']],['format','Format','text','fmtlist'],
+  ['status','Status','select',['Idea','Draft','Scheduled','Published']],['type','Type','select',['Text','Image','Video','Article','Document','Carousel']],
+  ['effort','Effort','select',['Low','Medium','High']],['goal','Goal','text'],
+  ['copy','Copy','area'],['notes','Notes','text','',1],['ref','Reference link (first comment)','url','',1],['source','Source (commits, PR, release it came from)','text','',1],['link','Post link once published','url','',1],
+  ['impressions','Impressions','number'],['reactions','Reactions','number'],['comments','Comments','number'],['reposts','Reposts','number'],['saves','Saves','number'],['approx','Date is approximate','check']]},
+ formats:{title:'format',fields:[['category','Category','select',['Build post','Light post','Community']],['format','Format','text'],['topic','Topic','text'],['subtopic','Sub-topic','text'],['concept','Concept','text','',1],['goal','Goal','text'],['notes','Notes','text'],['order','Sort order','number']]},
+ accounts:{title:'account',fields:[['name','Name','text'],['followers','Followers','number'],['perWeek','Posts per week','text'],['url','Profile link','url'],['notes','Notes','text','',1],['inactive','Inactive (replace on the watch list)','check']]}
+};
+const st={posts:[],formats:[],accounts:[],sprints:{}},loaded=new Set();
+let canWrite=false,filter='up';
+
+const status=(t,warn)=>{$('status').textContent=t;$('status').className=warn?'warn':''};
+
+/* ---------- render ---------- */
+const isBuild=p=>p.category==='Build post';
+const render=()=>{renderRead();renderPosts();renderBars();renderTrack();renderFmt();renderAcc();draw()};
+function renderRead(){
+ const t=iso(today()),up=st.posts.filter(p=>p.date>=t&&p.status!=='Published');
+ const next=up.filter(p=>pd(p.date)-today()<=14*DAY);
+ const ready=next.filter(p=>p.status==='Draft'||p.status==='Scheduled').length;
+ const sp=Object.values(st.sprints).filter(s=>s.followers||s.impressions).sort((a,b)=>b.n-a.n)[0];
+ const nextP=up.sort((a,b)=>a.date<b.date?-1:1)[0];
+ $('read').innerHTML=[
+  [sp&&sp.followers?num(sp.followers):'–','followers'+(sp?', Sprint '+sp.n:'')],
+  [sp&&sp.impressions?num(sp.impressions):'–','impressions'+(sp?', Sprint '+sp.n:'')],
+  [next.length+' posts','in the next 14 days, '+ready+' ready'],
+  [nextP?fmt(nextP.date,{day:'numeric',month:'short'}):'–',nextP?'next: '+(nextP.title||nextP.format||'post'):'nothing planned',1]
+ ].map(([b,s,h])=>`<div${h?' class="hot"':''}><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function renderPosts(){
+ let L=[...st.posts].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);const t=iso(today());
+ if(filter==='up')L=L.filter(p=>p.status!=='Published'&&(p.date||'9')>=t);
+ if(filter==='todo')L=L.filter(p=>p.status!=='Published'&&!p.copy);
+ if(filter==='pub')L=L.filter(p=>p.status==='Published').reverse();
+ if(!loaded.has('posts')){$('posts').innerHTML='<p class="empty">Loading posts…</p>';return}
+ if(!L.length){$('posts').innerHTML=`<p class="empty">${filter==='up'?'Nothing planned from today on.':'No posts here.'} ${canWrite?'Use Add post to plan one.':''}</p>`;return}
+ $('posts').innerHTML=L.map(p=>{
+  const pub=p.status==='Published',lk=safeUrl(p.link),rf=safeUrl(p.ref);
+  const stats=pub&&p.impressions?`<p class="stats">${num(p.impressions)} impressions · ${num(p.reactions||0)} reactions · ${num(p.comments||0)} comments · ${num(p.reposts||0)} reposts</p>`:'';
+  return `<article class="post${isBuild(p)?' build':''}${pub?' past':''}" id="p-${esc(p.id)}"><div class="when">${esc(fmt(p.date,{day:'numeric',month:'short'}))}<small>${esc(pd(p.date)?fmt(p.date,{weekday:'long'}):'')}${p.approx?' (approx.)':''} · ${esc(sprintOf(p.date))}</small></div><div>
+  <h3>${esc(p.title||p.format||'Untitled post')}</h3>
+  <div class="meta"><span class="chip ${esc(p.status)}">${esc(p.status||'Idea')}</span>${[p.category,p.format,p.type,p.effort&&p.effort+' effort',p.goal].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+  ${stats}${p.copy?`<pre class="copy">${esc(p.copy)}</pre>`:''}
+  <div class="row">${p.copy?`<button type="button" data-copy="${esc(p.id)}">Copy text</button>`:''}<button type="button" class="w" data-edit="posts" data-id="${esc(p.id)}">Edit</button>${!pub?`<button type="button" class="w lnk" data-pub="${esc(p.id)}">Mark published</button>`:''}${p.notes?`<span class="mute">${esc(p.notes)}</span>`:''}${rf?`<span>First comment: <a href="${esc(rf)}">${esc(rf.replace(/^https:\/\//,''))}</a></span>`:''}${lk?`<a href="${esc(lk)}">Open post</a>`:''}</div>
+  </div></article>`}).join('');
+}
+function renderBars(){
+ const L=st.posts.filter(p=>p.status==='Published'&&+p.impressions>0).sort((a,b)=>b.impressions-a.impressions).slice(0,10);
+ if(!L.length){$('bars').innerHTML='<p class="empty">No published posts with impressions yet.</p>';return}
+ const mx=+L[0].impressions,r=(L[1]?Math.round(L[0].impressions/L[L.length-1].impressions):1);
+ $('rtitle').textContent=L.length>1?`Your best post drew ${r}x the impressions of your weakest`:'Published posts by impressions';
+ $('bars').innerHTML=L.map((p,k)=>`<div class="bar${k===0?' top':''}"><div class="t">${esc(p.title||p.format)}<small>${esc(fmt(p.date,{day:'numeric',month:'short'}))}${p.approx?' (approx.)':''} · ${esc(p.category||'')} · ${num(p.reactions||0)} reactions, ${num(p.comments||0)} comments</small></div><div class="tr"><div class="f" style="width:${(p.impressions/mx*100).toFixed(1)}%"></div></div><div class="v">${num(p.impressions)}</div></div>`).join('');
+}
+const TR=[['followers','Followers'],['profileViews','Profile views'],['impressions','Impressions'],['engagements','Engagements'],['rate','Engagement rate'],['newFollowers','New followers'],['linkClicks','Link clicks'],['topPost','Top post']];
+function renderTrack(){
+ const N=[...Array(NS).keys()],g=(n,k)=>(st.sprints['s'+n]||{})[k];
+ const cell=(n,k)=>{
+  if(k==='rate'){const i=+g(n,'impressions'),e=+g(n,'engagements');return i&&e?(e/i*100).toFixed(1)+'%':'–'}
+  const v=g(n,k);
+  if(k==='topPost')return canWrite?`<input class="txt" data-n="${n}" data-k="${k}" value="${esc(v||'')}" aria-label="Top post, Sprint ${n}">`:esc(v||'–');
+  const p=g(n-1,k),d=(v!==''&&v!=null&&+p)?Math.round((v-p)/p*100):null;
+  const ds=d==null?'':`<small>${d>0?'+':''}${d}%</small>`;
+  return (canWrite?`<input inputmode="numeric" data-n="${n}" data-k="${k}" value="${esc(v??'')}" aria-label="${k}, Sprint ${n}">`:(num(v)||'–'))+ds;
+ };
+ $('ttrack').innerHTML=`<thead><tr><th>Metric</th>${N.map(n=>`<th class="n">Sprint ${n}<br><span class="mute">${esc(sprintSpan(n))}</span></th>`).join('')}</tr></thead><tbody>${TR.map(([k,l])=>`<tr><td>${l}</td>${N.map(n=>`<td class="n">${cell(n,k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function table(el,cols,rows,kind){
+ $(el).innerHTML=`<thead><tr>${cols.map(c=>`<th${c[2]?' class="n"':''}>${c[1]}</th>`).join('')}<th class="w"></th></tr></thead><tbody>${rows.map(r=>`<tr${r.inactive?' class="off"':''}>${cols.map(([k,l,n])=>{let v=r[k];if(k==='url'){const u=safeUrl(v);v=u?`<a href="${esc(u)}">${esc(u.replace(/^https:\/\/(www\.)?linkedin\.com/,''))}</a>`:''}else v=n?num(v):esc(v);return `<td${n?' class="n"':''} data-l="${l}">${v}</td>`}).join('')}<td class="w" data-l=""><button type="button" class="lnk" data-edit="${kind}" data-id="${esc(r.id)}">Edit</button></td></tr>`).join('')}</tbody>`;
+}
+const renderFmt=()=>table('tfmt',[['category','Category'],['format','Format'],['topic','Topic'],['subtopic','Sub-topic'],['concept','Concept'],['goal','Goal'],['notes','Notes']],[...st.formats].sort((a,b)=>(a.order??99)-(b.order??99)),'formats');
+const renderAcc=()=>table('tacc',[['name','Name'],['followers','Followers',1],['perWeek','Posts per week'],['url','Profile'],['notes','Notes']],[...st.accounts].sort((a,b)=>(!!a.inactive-!!b.inactive)||(b.followers||0)-(a.followers||0)),'accounts');
+
+/* ---------- scale ---------- */
+const s=$('scale');
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const td=today(),mon=new Date(td.getTime()-((td.getDay()+6)%7)*DAY),t0=new Date(mon.getTime()-14*DAY),t1=new Date(mon.getTime()+35*DAY);
+ const L=24,R=24,base=H-58,x=d=>L+(d-t0)/(t1-t0)*(W-L-R),narrow=W<560;let g='';
+ for(let n=0;S1&&n<=NS+20;n++){const a=sStart(n);if(a<t0||a>t1)continue;const X=x(a);
+  g+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${H-14}" stroke="var(--ink)"/><text x="${X+6}" y="${H-16}">Sprint ${n}</text>`}
+ for(let d=new Date(t0);d<=t1;d=new Date(d.getTime()+DAY)){const m=d.getDay()===1,X=x(d);
+  g+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${base+(m?12:5)}" stroke="var(--mute)"/>`;
+  if(m&&!(narrow&&Math.round((d-t0)/DAY/7)%2))g+=`<text x="${X}" y="${base+28}" text-anchor="middle" fill="var(--mute)">${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="2"/>`;
+ const bw=Math.max(8,Math.min(16,(W-L-R)/60));
+ st.posts.forEach(p=>{const d=pd(p.date);if(!d||d<t0||d>t1)return;
+  const b=isBuild(p),idea=p.status==='Idea',pub=p.status==='Published',X=x(new Date(d.getTime()+DAY/2)),h=(base-58)*(b?1:.48);
+  const col=b?'var(--acc)':'var(--gr)';
+  g+=`<a href="#p-${esc(p.id)}"><title>${esc(fmt(p.date,{day:'numeric',month:'short'})+': '+(p.title||p.format||'post')+' ('+(p.status||'Idea')+')')}</title><rect x="${X-bw/2}" y="${base-h}" width="${bw}" height="${h}" fill="${idea?'none':col}" opacity="${pub?.45:1}" stroke="${idea?col:'none'}" stroke-width="1.5" stroke-dasharray="${idea?'4 3':'0'}"/></a>`});
+ const tx=x(new Date(td.getTime()+DAY/2));
+ g+=`<path d="M${tx-7} 14 L${tx+7} 14 L${tx} 24 Z" fill="var(--acc)"/><text x="${tx+(tx>W-140?-12:12)}" y="22" text-anchor="${tx>W-140?'end':'start'}">Today, ${td.getDate()} ${td.toLocaleDateString('en-GB',{month:'short'})}</text>`;
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+/* ---------- editor ---------- */
+let cur=null;
+function openEd(kind,id){
+ const S=SCH[kind],rec=id?st[kind].find(r=>r.id===id):null;if(id&&!rec)return;
+ cur={kind,id,rec};$('edt').textContent=(id?'Edit ':'Add ')+S.title;$('eddel').style.display=id?'':'none';
+ const fl=[...new Set(st.formats.map(f=>f.format).filter(Boolean))];
+ const v=rec||(kind==='posts'?{date:iso(today()),status:'Idea',category:'Light post',type:'Text',effort:'Low'}:{});
+ $('edg').innerHTML=S.fields.map(([k,l,t,o,w])=>{const val=v[k]??'',idA=`f-${k}`;
+  if(t==='check')return `<label class="chk wide"><input type="checkbox" id="${idA}" ${val?'checked':''}>${l}</label>`;
+  if(t==='area')return `<label class="wide" for="${idA}">${l}<textarea id="${idA}">${esc(val)}</textarea></label>`;
+  if(t==='select')return `<label for="${idA}">${l}<select id="${idA}">${o.map(x=>`<option${x===val?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  return `<label for="${idA}"${w?' class="wide"':''}>${l}<input id="${idA}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="numeric"':''} ${o==='fmtlist'?'list="fmtl"':''} value="${esc(val)}"></label>`}).join('')+`<datalist id="fmtl">${fl.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`;
+ $('ed').classList.add('on');$('ed').setAttribute('aria-hidden','false');$('edg').querySelector('input,select,textarea')?.focus();
+}
+const closeEd=()=>{$('ed').classList.remove('on');$('ed').setAttribute('aria-hidden','true');cur=null};
+function readEd(){
+ const o={};for(const [k,,t] of SCH[cur.kind].fields){const el=$('f-'+k);
+  if(t==='check')o[k]=el.checked;else if(t==='number'){const n=el.value.replace(/[^\d.]/g,'');o[k]=n===''?'':+n}else o[k]=el.value.trim()}
+ return o;
+}
+const strip=r=>{const o={...r};delete o.id;return o};
+const API='/api/data';
+const pack=()=>({posts:st.posts,formats:st.formats,accounts:st.accounts,sprints:st.sprints});
+const newId=kind=>({posts:'p',formats:'f',accounts:'a'}[kind]||'x')+Date.now().toString(36);
+async function persist(change){
+ const before=JSON.stringify(pack());change();render();
+ try{const r=await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(pack())});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'HTTP '+r.status);return true}
+ catch(e){Object.assign(st,JSON.parse(before));render();status('Could not save to tracker.json: '+(e&&e.message||'is serve.py running?'),1);return false}
+}
+const save=(kind,id,data)=>persist(()=>{
+ if(kind==='sprints'){st.sprints[id]=data;return}
+ const i=id?st[kind].findIndex(r=>r.id===id):-1;
+ if(i>=0)st[kind][i]={id,...data};else st[kind].push({id:id||newId(kind),...data})});
+const remove=(kind,id)=>persist(()=>{st[kind]=st[kind].filter(r=>r.id!==id)});
+let undoFn=null,tt;
+function toast(m,u){$('tmsg').textContent=m;undoFn=u;$('tundo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),7000)}
+$('tundo').onclick=async()=>{$('toast').classList.remove('on');if(undoFn)await undoFn();undoFn=null};
+$('edf').addEventListener('submit',async e=>{e.preventDefault();if(!cur||!canWrite)return;
+ const data=readEd(),{kind,id,rec}=cur;if(kind==='posts'&&!data.date&&!data.title){$('f-title').focus();return}
+ const prev=rec?strip(rec):null;closeEd();
+ if(await save(kind,id,data))toast('Saved.',prev?()=>save(kind,id,prev):null)});
+$('eddel').onclick=async()=>{if(!cur||!cur.id)return;const {kind,id,rec}=cur,prev=strip(rec);closeEd();
+ if(await remove(kind,id))toast('Deleted.',()=>save(kind,id,prev))};
+$('edx').onclick=closeEd;
+$('ed').addEventListener('click',e=>{if(e.target===$('ed'))closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeEd()});
+
+/* ---------- actions ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add&&canWrite)openEd(b.dataset.add);
+ else if(b.dataset.edit&&canWrite)openEd(b.dataset.edit,b.dataset.id);
+ else if(b.dataset.f){filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPosts()}
+ else if(b.dataset.pub&&canWrite){const p=st.posts.find(x=>x.id===b.dataset.pub);if(!p)return;openEd('posts',p.id);$('f-status').value='Published';$('f-impressions').focus()}
+ else if(b.dataset.copy){const p=st.posts.find(x=>x.id===b.dataset.copy);try{await navigator.clipboard.writeText(p.copy);b.textContent='Copied'}catch{b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy text',1800)}
+});
+$('csv').onclick=async()=>{const K=SCH.posts.fields.map(f=>f[0]),q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const txt=[['id',...K].join(','),...[...st.posts].sort((a,b)=>(a.date||'')<(b.date||'')?-1:1).map(p=>[p.id,...K.map(k=>p[k])].map(q).join(','))].join('\n');
+ try{await navigator.clipboard.writeText(txt);toast('Posts copied as CSV.')}catch{toast('Copy was blocked by the browser.')}};
+$('ttrack').addEventListener('change',async e=>{const i=e.target.closest('input');if(!i||!canWrite)return;
+ const n=+i.dataset.n,k=i.dataset.k,id='s'+n,old=st.sprints[id]||{n};
+ let v=i.value.trim();if(k!=='topPost'){v=v.replace(/[^\d.]/g,'');v=v===''?'':+v}
+ if(old[k]===v)return;await save('sprints',id,{...strip(old),n,[k]:v})});
+
+/* ---------- data ---------- */
+async function load(){
+ try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
+  const cfg=d.settings||{};const sd=pd(cfg.sprintStart);S1=sd||new Date(today().getTime()-((today().getDay()+6)%7)*DAY);SD=+cfg.sprintDays||14;NS=Math.max(2,+cfg.sprints||10);
+  const set=(id,v)=>{if(v)$(id).textContent=v};set('ttl',cfg.title);set('intro',cfg.intro);set('calnote',cfg.calendarNote);if(cfg.title)document.title=cfg.title;
+  $('sprnote').textContent=`${SD}-day sprints from ${S1.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}; Sprint 0 is the baseline.`;
+  st.posts=d.posts||[];st.formats=d.formats||[];st.accounts=d.accounts||[];st.sprints=d.sprints||{};
+  ['posts','formats','accounts','sprints'].forEach(k=>loaded.add(k));canWrite=true;document.body.classList.remove('ro');
+  status('Edits save to tracker.json. Changes made to the file by hand show up when you come back to this tab.')}
+ catch(e){status('Can’t reach tracker.json. In the tracker folder run python3 serve.py, then open http://127.0.0.1:8765',1)}
+ render();
+}
+render();load();
+window.addEventListener('focus',()=>{if(!cur&&!document.activeElement.closest('#ttrack'))load()});
+}
+</script>
+</body>
+</html>
